@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>BBA LU64 | Student Portal</title>
+<style>
+:root{
+  --bg:#f0f2f7;--white:#fff;--border:#e4e7ef;--text:#1a1d2e;--muted:#8b91a7;
+  --primary:#4f6ef7;--primary-bg:#eef1fe;--primary-dark:#3b55d9;
+  --danger:#ef4444;--warn:#f59e0b;--success:#10b981;
+  --radius:12px;--shadow:0 2px 10px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* HEADER */
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:200;box-shadow:var(--shadow);}
+.hdr{max-width:1300px;margin:auto;display:flex;align-items:center;gap:8px;min-height:54px;flex-wrap:wrap;padding:6px 0;}
+.logo{font-size:1.05rem;font-weight:800;color:var(--text);white-space:nowrap;}
+.logo span{color:var(--primary);}
+.sem-tag{font-size:.68rem;font-weight:600;color:var(--muted);white-space:nowrap;margin-left:auto;}
+
+/* BOTTOM NAV (mobile) */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:300;background:var(--white);border-top:1px solid var(--border);padding:6px 0 env(safe-area-inset-bottom,0);box-shadow:0 -2px 10px rgba(0,0,0,.07);}
+.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:none;background:none;cursor:pointer;font-size:.6rem;font-weight:600;color:var(--muted);transition:.2s;}
+.bottom-nav button.active{color:var(--primary);}
+.bottom-nav button .bn-icon{font-size:1.2rem;}
+
+/* DESKTOP NAV */
+.desktop-nav{display:flex;gap:6px;flex-wrap:wrap;}
+.desktop-nav button{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:none;font-size:.74rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap;}
+.desktop-nav button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.desktop-nav button:hover:not(.active){background:var(--primary-bg);color:var(--primary);border-color:var(--primary);}
+
+/* LAYOUT */
+.body{max-width:1300px;margin:16px auto;padding:0 14px;display:grid;grid-template-columns:200px 1fr 220px;gap:14px;}
+@media(max-width:1050px){.body{grid-template-columns:185px 1fr;}.right-col{display:none;}}
+@media(max-width:650px){
+  .body{grid-template-columns:1fr;padding:0 10px;margin:10px auto 72px;}
+  .left-col{display:none;}
+  .bottom-nav{display:flex;}
+  .desktop-nav{display:none;}
+  .sem-tag{font-size:.64rem;}
+}
+
+/* SIDEBAR */
+.left-col h4{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.course-card{border-radius:10px;padding:9px 11px;margin-bottom:7px;cursor:pointer;transition:.15s;border:1.5px solid transparent;}
+.course-card:hover{filter:brightness(.97);}
+.course-card .cc{font-size:.76rem;font-weight:700;}
+.course-card .cn{font-size:.66rem;margin-top:2px;opacity:.8;}
+.notices-drop{display:none;margin-top:6px;}
+.notices-drop.open{display:block;}
+.nd-item{font-size:.68rem;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.06);color:var(--text);}
+.nd-item:last-child{border-bottom:none;}
+.nd-badge{display:inline-block;font-size:.58rem;padding:1px 6px;border-radius:10px;color:#fff;font-weight:700;margin-right:4px;}
+
+/* RIGHT COL */
+.section-label{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.qv-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px;}
+.qv-sel{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.76rem;margin-bottom:10px;outline:none;}
+.notice-item{border-left:3px solid var(--primary);background:var(--primary-bg);border-radius:0 8px 8px 0;padding:7px 9px;margin-bottom:7px;}
+.notice-item .ni-t{font-size:.74rem;font-weight:600;}
+.notice-item .ni-d{font-size:.64rem;color:var(--muted);margin-top:2px;}
+.notice-item.exam-ni{border-left-color:var(--warn);background:#fffbeb;}
+.cd-box{background:var(--primary-bg);border-radius:10px;padding:12px;text-align:center;margin-top:8px;}
+.cd-num{font-size:1.7rem;font-weight:800;color:var(--primary);}
+.cd-lbl{font-size:.68rem;color:var(--muted);margin-top:2px;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:14px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--border);}
+.card-hdr h2{font-size:.86rem;font-weight:700;}
+.card-body{padding:13px 15px;}
+
+/* SCHEDULE GRID */
+.sg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.sg{display:grid;grid-template-columns:46px repeat(6,minmax(80px,1fr));gap:0;padding:10px 12px 14px;min-width:540px;}
+.sg-corner,.sg-slot-hdr{text-align:center;padding-bottom:5px;}
+.sg-slot-hdr .sn{font-size:.68rem;font-weight:700;}
+.sg-slot-hdr .st{font-size:.56rem;color:var(--muted);}
+.sg-day-lbl{font-size:.68rem;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;padding-top:2px;}
+.sg-cell{min-height:55px;border-radius:7px;padding:5px 6px;margin:2px;cursor:default;border:1.5px dashed var(--border);background:transparent;}
+.sg-cell.filled{border:none;}
+.sg-cell .sc{font-size:.7rem;font-weight:700;}
+.sg-cell .sr{font-size:.58rem;margin-top:2px;opacity:.75;}
+.sg-cell input{width:100%;border:1px solid var(--primary);border-radius:4px;padding:2px 4px;font-size:.62rem;background:#fff;outline:none;margin-top:1px;}
+.sg-cell .empty-p{font-size:.62rem;color:#d1d5db;text-align:center;padding-top:14px;}
+.edit-btn{font-size:.68rem;padding:5px 11px;border-radius:20px;border:1.5px solid var(--primary);color:var(--primary);background:none;cursor:pointer;font-weight:600;transition:.2s;white-space:nowrap;}
+.edit-btn:hover,.edit-btn.on{background:var(--primary);color:#fff;}
+
+/* EXAM */
+.exam-highlight{background:linear-gradient(135deg,#eef1fe,#fef9c3);border:1.5px solid var(--primary);border-radius:10px;padding:12px 15px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.eh-left .eh-label{font-size:.6rem;font-weight:800;text-transform:uppercase;color:var(--primary);letter-spacing:.06em;}
+.eh-left .eh-course{font-size:.88rem;font-weight:700;color:var(--text);margin-top:2px;}
+.eh-left .eh-date{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.eh-right{margin-left:auto;text-align:right;}
+.eh-timer{font-size:1.35rem;font-weight:800;color:var(--primary);}
+.eh-tlbl{font-size:.63rem;color:var(--muted);}
+.exam-tabs{display:flex;gap:6px;margin-bottom:12px;}
+.exam-tab{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);font-size:.74rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;}
+.exam-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.exam-table{width:100%;border-collapse:collapse;font-size:.76rem;}
+.exam-table th{background:var(--primary);color:#fff;padding:8px 9px;text-align:left;font-size:.68rem;font-weight:700;}
+.exam-table th:first-child{border-radius:8px 0 0 0;}
+.exam-table th:last-child{border-radius:0 8px 0 0;}
+.exam-table td{padding:9px 9px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.exam-table tr:last-child td{border-bottom:none;}
+.exam-table tr:hover td{background:var(--primary-bg);}
+.exam-table tr.next-exam td{background:#eef1fe;}
+.exam-table input{border:1px solid var(--primary);border-radius:5px;padding:4px 6px;font-size:.7rem;width:100%;outline:none;background:#fff;}
+.del-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:.88rem;transition:.2s;}
+.del-btn:hover{color:var(--danger);}
+.add-row-btn{margin-top:10px;padding:7px 14px;border-radius:8px;border:1.5px dashed var(--primary);color:var(--primary);background:none;cursor:pointer;font-size:.74rem;font-weight:600;width:100%;transition:.2s;}
+.add-row-btn:hover{background:var(--primary-bg);}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+
+/* MATERIALS */
+.mat-course{border-radius:10px;border:1.5px solid var(--border);margin-bottom:10px;overflow:hidden;}
+.mat-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;transition:.15s;}
+.mat-hdr:hover{background:var(--bg);}
+.mat-hdr-left{display:flex;align-items:center;gap:8px;}
+.mat-hdr .mh-code{font-size:.78rem;font-weight:700;}
+.mat-hdr .mh-name{font-size:.67rem;color:var(--muted);}
+.mat-hdr .chevron{font-size:.73rem;color:var(--muted);transition:.3s;}
+.mat-hdr.open .chevron{transform:rotate(180deg);}
+.mat-body{display:none;padding:10px 12px 12px;border-top:1px solid var(--border);}
+.mat-body.open{display:block;}
+.link-item{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:1px solid var(--border);}
+.link-item:last-child{border-bottom:none;}
+.link-item a{font-size:.76rem;color:var(--primary);text-decoration:none;flex:1;word-break:break-all;}
+.link-item a:hover{text-decoration:underline;}
+.link-item .link-label{font-size:.7rem;color:var(--text);font-weight:600;min-width:75px;}
+.link-item .ldel{background:none;border:none;color:#ccc;cursor:pointer;font-size:.83rem;}
+.link-item .ldel:hover{color:var(--danger);}
+.add-link-form{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.add-link-form input{flex:1;min-width:90px;padding:7px 9px;border:1.5px solid var(--border);border-radius:7px;font-size:.74rem;outline:none;}
+.add-link-form input:focus{border-color:var(--primary);}
+.add-link-form button{padding:7px 12px;border-radius:7px;background:var(--primary);color:#fff;border:none;font-size:.74rem;font-weight:600;cursor:pointer;}
+
+/* EVENTS */
+.ev-list{display:flex;flex-direction:column;gap:9px;}
+.ev-item{border-radius:10px;padding:10px 12px;border-left:4px solid var(--primary);}
+.ev-item .ei-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.ev-item .ei-code{font-size:.78rem;font-weight:700;}
+.ev-item .ei-badge{font-size:.6rem;padding:2px 8px;border-radius:20px;color:#fff;font-weight:700;}
+.ev-item .ei-date{font-size:.68rem;color:var(--muted);margin-top:4px;}
+.ev-item .ei-cd{font-size:.63rem;display:inline-block;background:var(--primary-bg);color:var(--primary);padding:2px 7px;border-radius:20px;font-weight:600;margin-top:3px;}
+
+/* ADD FORM */
+.nform{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+@media(max-width:500px){.nform{grid-template-columns:1fr;}}
+.nform .full{grid-column:1/-1;}
+.nform label{font-size:.68rem;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;}
+.nform select,.nform input{width:100%;padding:9px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:.8rem;outline:none;background:var(--bg);}
+.nform select:focus,.nform input:focus{border-color:var(--primary);}
+.sbtn{background:var(--primary);color:#fff;border:none;padding:11px;border-radius:8px;font-size:.82rem;cursor:pointer;font-weight:700;width:100%;grid-column:1/-1;transition:.2s;}
+.sbtn:hover{background:var(--primary-dark);}
+.preview{font-size:.67rem;color:var(--primary);margin-top:2px;}
+
+/* CALENDAR */
+.cal-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px;margin-bottom:14px;}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-hdr span{font-size:.8rem;font-weight:700;}
+.cal-hdr button{background:none;border:1.5px solid var(--border);border-radius:6px;width:26px;height:26px;cursor:pointer;font-size:.82rem;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cdn{text-align:center;font-size:.6rem;font-weight:700;color:var(--muted);padding-bottom:3px;}
+.cday{text-align:center;padding:5px 2px;border-radius:6px;font-size:.7rem;}
+.cday.other{color:#d1d5db;}
+.cday.today{background:var(--primary);color:#fff;font-weight:700;}
+.cday.has-notice{background:#fef9c3;color:#92400e;font-weight:700;cursor:pointer;}
+.cday.has-exam{background:#fee2e2;color:#991b1b;font-weight:700;cursor:pointer;}
+.cal-legend{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;}
+.cl-item{display:flex;align-items:center;gap:4px;font-size:.63rem;color:var(--muted);}
+.cl-dot{width:9px;height:9px;border-radius:2px;}
+
+/* MOBILE COURSE PICKER */
+.mob-courses{display:none;}
+@media(max-width:650px){.mob-courses{display:block;margin-bottom:14px;}}
+.mob-course-row{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
+.mob-course-pill{flex-shrink:0;padding:6px 12px;border-radius:20px;font-size:.72rem;font-weight:700;cursor:pointer;border:1.5px solid transparent;}
+
+/* UTILS */
+.no-data{color:var(--muted);font-size:.78rem;padding:12px 0;}
+.badge-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr">
+    <div class="logo">BBA<span>Planner</span></div>
+    <div class="desktop-nav">
+      <button class="active" onclick="showTab('routine',this)">📅 Routine</button>
+      <button onclick="showTab('exams',this)">📝 Exams</button>
+      <button onclick="showTab('materials',this)">📚 Materials</button>
+      <button onclick="showTab('events',this)">📌 Notices</button>
+      <button onclick="showTab('add',this)">➕ Add</button>
+    </div>
+    <div class="sem-tag">Spring 2026 · Batch 64 · Sec A</div>
+  </div>
+</header>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav" id="bottomNav">
+  <button class="active" onclick="showTab('routine',this,true)"><span class="bn-icon">📅</span>Routine</button>
+  <button onclick="showTab('exams',this,true)"><span class="bn-icon">📝</span>Exams</button>
+  <button onclick="showTab('materials',this,true)"><span class="bn-icon">📚</span>Materials</button>
+  <button onclick="showTab('events',this,true)"><span class="bn-icon">📌</span>Notices</button>
+  <button onclick="showTab('add',this,true)"><span class="bn-icon">➕</span>Add</button>
+</nav>
+
+<div class="body">
+  <!-- LEFT SIDEBAR (desktop) -->
+  <div class="left-col">
+    <h4>My Courses</h4>
+    <div id="courseList"></div>
+  </div>
+
+  <!-- CENTER -->
+  <div style="min-width:0;">
+
+    <!-- ROUTINE TAB -->
+    <div id="tab-routine" class="tab">
+      <!-- Mobile course pills -->
+      <div class="mob-courses"><div class="mob-course-row" id="mobCoursePills"></div></div>
+      <div class="card">
+        <div class="card-hdr">
+          <h2>📅 Class Schedule</h2>
+          <button class="edit-btn" id="schedEditBtn" onclick="toggleSchedEdit()">✏️ Edit</button>
+        </div>
+        <div class="sg-wrap"><div class="sg" id="schedGrid"></div></div>
+      </div>
+      <div class="cal-card">
+        <div class="cal-hdr">
+          <button onclick="calPrev()">‹</button>
+          <span id="calLabel"></span>
+          <button onclick="calNext()">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:#fef9c3;border:1px solid #d97706;"></div>notice</div>
+          <div class="cl-item"><div class="cl-dot" style="background:#fee2e2;border:1px solid #dc2626;"></div>exam</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--primary);"></div>today</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAMS TAB -->
+    <div id="tab-exams" class="tab" style="display:none">
+      <div id="examHighlight"></div>
+      <div class="card">
+        <div class="card-hdr">
+          <h2>📝 Exam Routines</h2>
+          <button class="edit-btn" id="examEditBtn" onclick="toggleExamEdit()">✏️ Edit</button>
+        </div>
+        <div class="card-body">
+          <div class="exam-tabs">
+            <div class="exam-tab active" onclick="switchExamTab('midterm',this)">Midterm</div>
+            <div class="exam-tab" onclick="switchExamTab('final',this)">Final</div>
+          </div>
+          <div class="table-wrap"><table class="exam-table"><thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Subject</th><th></th></tr></thead><tbody id="examBody"></tbody></table></div>
+          <button class="add-row-btn" id="addExamRowBtn" onclick="addExamRow()" style="display:none">+ Add Exam Row</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MATERIALS TAB -->
+    <div id="tab-materials" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>📚 Course Materials</h2></div>
+        <div class="card-body" id="materialsBody"></div>
+      </div>
+    </div>
+
+    <!-- EVENTS TAB -->
+    <div id="tab-events" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>📌 Notices & Events</h2></div>
+        <div class="card-body"><div class="ev-list" id="evList"></div></div>
+      </div>
+    </div>
+
+    <!-- ADD NOTICE TAB -->
+    <div id="tab-add" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>➕ Add Notice</h2></div>
+        <div class="card-body">
+          <div class="nform">
+            <div class="full">
+              <label>Course</label>
+              <select id="nf-course" onchange="updatePreview()"><option value="">— Select —</option></select>
+              <div class="preview" id="nf-preview"></div>
+            </div>
+            <div><label>Type</label>
+              <select id="nf-type"><option>Assignment</option><option>Presentation</option><option>Tutorial</option><option>Viva</option><option>Exam</option></select>
+            </div>
+            <div><label>Date</label><input type="date" id="nf-date"/></div>
+            <div><label>Time</label><input type="time" id="nf-time"/></div>
+            <div class="full"><label>Note (optional)</label><input type="text" id="nf-note" placeholder="e.g. Chapter 1–4"/></div>
+            <button class="sbtn" onclick="submitNotice()">✅ Submit Notice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COL (desktop only) -->
+  <div class="right-col">
+    <div class="section-label">Quick View</div>
+    <div class="qv-card">
+      <select class="qv-sel" onchange="renderQV(this.value)">
+        <option value="notices">Notices</option>
+        <option value="exams">Exams/Viva</option>
+        <option value="all">All</option>
+      </select>
+      <div id="qvList"></div>
+      <div style="font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:10px 0 5px;">Countdown</div>
+      <div class="cd-box"><div class="cd-num" id="cdNum">—</div><div class="cd-lbl" id="cdLbl">No upcoming event</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COURSES=[
+  {code:"BUS-3131",teacher:"WA", name:"Business Communication",  bg:"#dbeafe",tc:"#2563eb"},
+  {code:"BUS-3242",teacher:"MSM",name:"Marketing Management",    bg:"#ede9fe",tc:"#7c3aed"},
+  {code:"BUS-3172",teacher:"MRH",name:"Organizational Behavior", bg:"#dcfce7",tc:"#16a34a"},
+  {code:"BUS-3163",teacher:"SSO",name:"Business Statistics",     bg:"#fef9c3",tc:"#ca8a04"},
+];
+const SLOTS=[
+  {n:"Slot 1",t:"9:00–10:05"},{n:"Slot 2",t:"10:05–11:10"},{n:"Slot 3",t:"11:10–12:15"},
+  {n:"Slot 4",t:"12:15–1:20"},{n:"Slot 5",t:"1:50–2:55"},  {n:"Slot 6",t:"2:55–4:00"},
+];
+const DAYS=["Sunday","Tuesday","Thursday"];
+
+let routine={
+  Sunday:  [null,{code:"BUS-3131",teacher:"WA",room:"RAB-206"},{code:"BUS-3242",teacher:"MSM",room:"RAB-206"},null,{code:"BUS-3163",teacher:"SSO",room:"RAB-206"},null],
+  Tuesday: [{code:"BUS-3131",teacher:"WA",room:"RAB-206"},{code:"BUS-3242",teacher:"MSM",room:"RAB-206"},null,{code:"BUS-3172",teacher:"MRH",room:"RKB-303"},null,null],
+  Thursday:[{code:"BUS-3172",teacher:"MRH",room:"RKB-303"},{code:"BUS-3163",teacher:"SSO",room:"RKB-303"},null,null,null,null],
+};
+
+let exams={
+  midterm:[
+    {id:1,date:"2026-05-10",day:"Sunday",   time:"9:00 – 10:30 am", subject:"BUS-3131 (A) — (WA)"},
+    {id:2,date:"2026-05-12",day:"Tuesday",  time:"10:05 – 11:35 am",subject:"BUS-3242 (A) — (MSM)"},
+    {id:3,date:"2026-05-14",day:"Thursday", time:"1:50 – 3:20 pm",  subject:"BUS-3172 (A) — (MRH)"},
+    {id:4,date:"2026-05-17",day:"Sunday",   time:"2:55 – 4:25 pm",  subject:"BUS-3163 (A) — (SSO)"},
+  ],
+  final:[
+    {id:5,date:"2026-07-05",day:"Sunday",   time:"9:00 – 11:00 am", subject:"BUS-3131 (A) — (WA)"},
+    {id:6,date:"2026-07-07",day:"Tuesday",  time:"10:05 – 12:05 pm",subject:"BUS-3242 (A) — (MSM)"},
+    {id:7,date:"2026-07-09",day:"Thursday", time:"1:50 – 3:50 pm",  subject:"BUS-3172 (A) — (MRH)"},
+    {id:8,date:"2026-07-12",day:"Sunday",   time:"2:55 – 4:55 pm",  subject:"BUS-3163 (A) — (SSO)"},
+  ]
+};
+
+let materials={
+  "BUS-3131":[{label:"Syllabus",url:"https://example.com"},{label:"Lecture Slides Week 1",url:"https://example.com"}],
+  "BUS-3242":[{label:"Course Outline",url:"https://example.com"}],
+  "BUS-3172":[],
+  "BUS-3163":[],
+};
+
+let notices=[];
+let schedEditMode=false,examEditMode=false;
+let activeExamTab="midterm";
+let calY,calM,timerInterval=null;
+
+function getCourse(c){return COURSES.find(x=>x.code===c);}
+function typeColor(t){return{Assignment:"#f59e0b",Presentation:"#6366f1",Tutorial:"#10b981",Viva:"#ef4444",Exam:"#dc2626"}[t]||"#64748b";}
+function daysUntil(ds){const a=new Date();a.setHours(0,0,0,0);const b=new Date(ds);b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
+function fmtDate(ds){if(!ds)return"";return new Date(ds).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});}
+function fmtDateShort(ds){if(!ds)return"";const d=new Date(ds);return`${String(d.getDate()).padStart(2,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getFullYear()).slice(2)}`;}
+function cdText(du){if(du<0)return`${Math.abs(du)}d ago`;if(du===0)return"Today!";if(du===1)return"Tomorrow";return`in ${du}d`;}
+function genId(){return Date.now()+Math.random();}
+function isMobile(){return window.innerWidth<=650;}
+
+function showTab(id,btn,fromMobile){
+  document.querySelectorAll(".tab").forEach(t=>t.style.display="none");
+  if(fromMobile){
+    document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
+  } else {
+    document.querySelectorAll(".desktop-nav button").forEach(b=>b.classList.remove("active"));
+  }
+  document.getElementById("tab-"+id).style.display="block";
+  if(btn)btn.classList.add("active");
+  if(id==="routine"){renderCalendar();}
+  if(id==="events"){renderEvents();}
+  if(id==="exams"){renderExamHighlight();renderExamTable();}
+  if(id==="materials"){renderMaterials();}
+}
+
+function renderSidebar(){
+  const cl=document.getElementById("courseList");
+  if(cl){
+    cl.innerHTML="";
+    COURSES.forEach(c=>{
+      const w=document.createElement("div");
+      w.innerHTML=`<div class="course-card" style="background:${c.bg}" onclick="toggleDrop('${c.code}',this)">
+        <div class="cc" style="color:${c.tc}">${c.code} (${c.teacher})</div>
+        <div class="cn" style="color:${c.tc}">${c.name}</div>
+        <div class="notices-drop" id="drop-${c.code}"></div>
+      </div>`;
+      cl.appendChild(w);
+    });
+  }
+  // Mobile pills
+  const pills=document.getElementById("mobCoursePills");
+  if(pills){
+    pills.innerHTML=COURSES.map(c=>`<div class="mob-course-pill" style="background:${c.bg};color:${c.tc}" onclick="toggleDrop('${c.code}',this)">${c.code}</div>`).join("");
+  }
+  const sel=document.getElementById("nf-course");
+  if(sel) sel.innerHTML='<option value="">— Select —</option>'+COURSES.map(c=>`<option value="${c.code}">${c.code} (${c.teacher})</option>`).join("");
+}
+
+function toggleDrop(code,card){
+  // For mobile pills, show a simple alert instead
+  if(isMobile()){
+    const rel=notices.filter(n=>n.course===code);
+    if(!rel.length){alert(`No notices for ${code}.`);return;}
+    alert(rel.map(n=>`[${n.type}] ${fmtDate(n.date)} — ${cdText(daysUntil(n.date))}${n.note?"\n"+n.note:""}`).join("\n\n"));
+    return;
+  }
+  const d=document.getElementById("drop-"+code);
+  if(!d)return;
+  d.classList.toggle("open");
+  if(!d.classList.contains("open"))return;
+  const rel=notices.filter(n=>n.course===code);
+  if(!rel.length){d.innerHTML='<div class="nd-item" style="color:#aaa;font-size:.7rem;">No notices.</div>';return;}
+  d.innerHTML=rel.map(n=>`<div class="nd-item"><span class="nd-badge" style="background:${typeColor(n.type)}">${n.type}</span>${fmtDate(n.date)} <span style="font-size:.6rem;color:var(--primary);font-weight:600;">${cdText(daysUntil(n.date))}</span>${n.note?`<br><span style="color:var(--muted);font-size:.65rem;">${n.note}</span>`:""}</div>`).join("");
+}
+
+function renderGrid(){
+  const g=document.getElementById("schedGrid");
+  g.innerHTML=`<div class="sg-corner"></div>`+SLOTS.map(s=>`<div class="sg-slot-hdr"><div class="sn">${s.n}</div><div class="st">${s.t}</div></div>`).join("");
+  DAYS.forEach(day=>{
+    g.innerHTML+=`<div class="sg-day-lbl">${day.slice(0,3)}</div>`;
+    routine[day].forEach((slot,si)=>{
+      const cell=document.createElement("div");
+      cell.className="sg-cell"+(slot?" filled":"");
+      if(schedEditMode){
+        const v=slot?`${slot.code}|${slot.teacher}|${slot.room}`:"";
+        cell.innerHTML=`<div style="font-size:.56rem;color:var(--muted);">CODE|TCH|ROOM</div><input value="${v}" placeholder="BUS-3131|WA|RAB-206"/>`;
+        cell.querySelector("input").addEventListener("change",e=>{
+          const p=e.target.value.split("|");
+          if(!e.target.value.trim()){routine[day][si]=null;return;}
+          routine[day][si]={code:(p[0]||"").trim(),teacher:(p[1]||"").trim(),room:(p[2]||"").trim()};
+        });
+      } else if(slot){
+        const c=getCourse(slot.code);
+        cell.style.background=c?c.bg:"#f1f5f9";
+        cell.innerHTML=`<div class="sc" style="color:${c?c.tc:"#333"}">${slot.code}</div><div class="sr" style="color:${c?c.tc:"#666"}">(${slot.teacher}) ${slot.room}</div>`;
+      } else {
+        cell.innerHTML=`<div class="empty-p">+</div>`;
+      }
+      g.appendChild(cell);
+    });
+  });
+}
+function toggleSchedEdit(){
+  schedEditMode=!schedEditMode;
+  const b=document.getElementById("schedEditBtn");
+  b.textContent=schedEditMode?"✅ Save":"✏️ Edit";
+  b.classList.toggle("on",schedEditMode);
+  renderGrid();
+}
+
+function switchExamTab(type,el){
+  activeExamTab=type;
+  document.querySelectorAll(".exam-tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");
+  renderExamTable();
+}
+function getNextExam(){
+  return [...exams.midterm,...exams.final].filter(e=>daysUntil(e.date)>=0).sort((a,b)=>a.date>b.date?1:-1)[0]||null;
+}
+function renderExamHighlight(){
+  const el=document.getElementById("examHighlight");
+  const next=getNextExam();
+  if(!next){el.innerHTML="";if(timerInterval)clearInterval(timerInterval);return;}
+  el.innerHTML=`<div class="exam-highlight">
+    <div class="eh-left">
+      <div class="eh-label">⚡ Next Exam</div>
+      <div class="eh-course">${next.subject}</div>
+      <div class="eh-date">📅 ${fmtDateShort(next.date)} · ${next.day} · ${next.time}</div>
+    </div>
+    <div class="eh-right">
+      <div class="eh-timer" id="examTimer">—</div>
+      <div class="eh-tlbl">remaining</div>
+    </div>
+  </div>`;
+  startTimer(next.date,next.time);
+}
+function startTimer(dateStr,timeStr){
+  if(timerInterval)clearInterval(timerInterval);
+  function getTarget(){
+    let t=timeStr.match(/(\d+):(\d+)/);
+    let h=t?parseInt(t[1]):9,m2=t?parseInt(t[2]):0;
+    if(/pm/i.test(timeStr)&&h<12)h+=12;
+    const d=new Date(dateStr);d.setHours(h,m2,0,0);return d;
+  }
+  function tick(){
+    const el=document.getElementById("examTimer");
+    if(!el){clearInterval(timerInterval);return;}
+    const diff=getTarget()-new Date();
+    if(diff<=0){el.textContent="Now!";return;}
+    const days=Math.floor(diff/864e5),hrs=Math.floor((diff%864e5)/36e5),mins=Math.floor((diff%36e5)/6e4),secs=Math.floor((diff%6e4)/1e3);
+    el.textContent=days>0?`${days}d ${hrs}h ${mins}m`:`${hrs}h ${mins}m ${secs}s`;
+  }
+  tick();timerInterval=setInterval(tick,1000);
+}
+function renderExamTable(){
+  document.getElementById("addExamRowBtn").style.display=examEditMode?"block":"none";
+  const tbody=document.getElementById("examBody");
+  const nextExam=getNextExam();
+  tbody.innerHTML="";
+  exams[activeExamTab].forEach((row,idx)=>{
+    const tr=document.createElement("tr");
+    if(nextExam&&row.id===nextExam.id)tr.className="next-exam";
+    if(examEditMode){
+      tr.innerHTML=`
+        <td><input value="${row.date}" type="date" onchange="exams['${activeExamTab}'][${idx}].date=this.value;renderExamHighlight()"/></td>
+        <td><input value="${row.day}" placeholder="Sunday" onchange="exams['${activeExamTab}'][${idx}].day=this.value"/></td>
+        <td><input value="${row.time}" placeholder="9:00 – 10:30 am" onchange="exams['${activeExamTab}'][${idx}].time=this.value"/></td>
+        <td><input value="${row.subject}" placeholder="BUS-3131 (A) — (WA)" onchange="exams['${activeExamTab}'][${idx}].subject=this.value"/></td>
+        <td><button class="del-btn" onclick="delExamRow(${idx})">🗑</button></td>`;
+    } else {
+      const isNext=nextExam&&row.id===nextExam.id;
+      tr.innerHTML=`
+        <td><strong>${fmtDateShort(row.date)}</strong>${isNext?` <span style="font-size:.58rem;background:var(--primary);color:#fff;padding:1px 6px;border-radius:10px;vertical-align:middle;margin-left:3px;">Next</span>`:""}</td>
+        <td>${row.day}</td>
+        <td style="white-space:nowrap">${row.time}</td>
+        <td><strong>${row.subject}</strong></td>
+        <td></td>`;
+    }
+    tbody.appendChild(tr);
+  });
+}
+function toggleExamEdit(){
+  examEditMode=!examEditMode;
+  const b=document.getElementById("examEditBtn");
+  b.textContent=examEditMode?"✅ Save":"✏️ Edit";
+  b.classList.toggle("on",examEditMode);
+  renderExamTable();
+}
+function addExamRow(){exams[activeExamTab].push({id:genId(),date:"",day:"",time:"",subject:""});renderExamTable();}
+function delExamRow(idx){exams[activeExamTab].splice(idx,1);renderExamTable();renderExamHighlight();}
+
+function renderMaterials(){
+  const body=document.getElementById("materialsBody");
+  body.innerHTML="";
+  COURSES.forEach(c=>{
+    const links=materials[c.code]||[];
+    const div=document.createElement("div");
+    div.className="mat-course";
+    div.innerHTML=`
+      <div class="mat-hdr" onclick="toggleMat('${c.code}',this)">
+        <div class="mat-hdr-left">
+          <span class="badge-dot" style="background:${c.tc}"></span>
+          <div><div class="mh-code" style="color:${c.tc}">${c.code} (${c.teacher})</div><div class="mh-name">${c.name}</div></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="mat-body" id="mat-body-${c.code}">
+        <div id="link-list-${c.code}">
+          ${links.length?links.map((l,i)=>`<div class="link-item">
+            <span class="link-label">${l.label}</span>
+            <a href="${l.url}" target="_blank">${l.url}</a>
+            <button class="ldel" onclick="delLink('${c.code}',${i})">✕</button>
+          </div>`).join(""):`<div style="font-size:.74rem;color:var(--muted);">No resources yet.</div>`}
+        </div>
+        <div class="add-link-form">
+          <input type="text" id="ll-${c.code}" placeholder="Label"/>
+          <input type="url" id="lu-${c.code}" placeholder="https://..."/>
+          <button onclick="addLink('${c.code}')">+ Add</button>
+        </div>
+      </div>`;
+    body.appendChild(div);
+  });
+}
+function toggleMat(code,hdr){
+  const b=document.getElementById("mat-body-"+code);
+  const open=b.classList.toggle("open");
+  hdr.classList.toggle("open",open);
+}
+function addLink(code){
+  const label=document.getElementById("ll-"+code).value.trim();
+  const url=document.getElementById("lu-"+code).value.trim();
+  if(!label||!url){alert("Enter both label and URL.");return;}
+  if(!materials[code])materials[code]=[];
+  materials[code].push({label,url});
+  renderMaterials();
+  setTimeout(()=>{const b=document.getElementById("mat-body-"+code);const h=b.previousElementSibling;b.classList.add("open");h.classList.add("open");},50);
+}
+function delLink(code,idx){
+  materials[code].splice(idx,1);
+  renderMaterials();
+  setTimeout(()=>{const b=document.getElementById("mat-body-"+code);const h=b.previousElementSibling;b.classList.add("open");h.classList.add("open");},50);
+}
+
+function renderEvents(filter){
+  const el=document.getElementById("evList");
+  let list=notices.slice().sort((a,b)=>a.date>b.date?1:-1);
+  if(filter)list=list.filter(n=>n.date===filter);
+  if(!list.length){el.innerHTML=`<p class="no-data">${filter?"No notices on this date.":"No notices added yet."}</p>`;return;}
+  el.innerHTML=list.map(n=>{
+    const c=getCourse(n.course);const du=daysUntil(n.date);
+    return `<div class="ev-item" style="background:${c?c.bg:"#f8fafc"};border-left-color:${c?c.tc:"var(--primary)"}">
+      <div class="ei-top"><span class="ei-code" style="color:${c?c.tc:"var(--primary)"}">${n.course}</span>
+      <span class="ei-badge" style="background:${typeColor(n.type)}">${n.type}</span></div>
+      ${c?`<div style="font-size:.67rem;color:${c.tc};opacity:.8;">${c.name}</div>`:""}
+      <div class="ei-date">📅 ${fmtDate(n.date)} ${n.time?`⏰ ${n.time}`:""}</div>
+      ${n.note?`<div style="font-size:.7rem;margin-top:2px;">📝 ${n.note}</div>`:""}
+      <span class="ei-cd">${cdText(du)}</span>
+    </div>`;
+  }).join("");
+}
+function submitNotice(){
+  const course=document.getElementById("nf-course").value;
+  const type=document.getElementById("nf-type").value;
+  const date=document.getElementById("nf-date").value;
+  const time=document.getElementById("nf-time").value;
+  const note=document.getElementById("nf-note").value.trim();
+  if(!course||!date){alert("Select a course and date.");return;}
+  notices.push({course,type,date,time,note,id:Date.now()});
+  ["nf-course","nf-date","nf-time","nf-note"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("nf-preview").textContent="";
+  alert("✅ Notice added!");
+  renderSidebar();renderCalendar();renderQV();
+}
+function updatePreview(){
+  const c=getCourse(document.getElementById("nf-course").value);
+  document.getElementById("nf-preview").textContent=c?`📖 ${c.name}`:"";
+}
+
+function renderQV(filter){
+  filter=filter||"notices";
+  const el=document.getElementById("qvList");
+  if(!el)return;
+  let list=notices.slice().sort((a,b)=>a.date>b.date?1:-1);
+  if(filter==="notices")list=list.filter(n=>!["Exam","Viva"].includes(n.type));
+  else if(filter==="exams")list=list.filter(n=>["Exam","Viva"].includes(n.type));
+  list=list.slice(0,4);
+  el.innerHTML=list.length?list.map(n=>{
+    const isE=["Exam","Viva"].includes(n.type);
+    return `<div class="notice-item ${isE?"exam-ni":""}"><div class="ni-t">${n.course} — ${n.type}</div><div class="ni-d">${fmtDate(n.date)} ${n.time||""}</div></div>`;
+  }).join(""):`<p style="font-size:.74rem;color:var(--muted);">Nothing here.</p>`;
+  const up=notices.filter(n=>daysUntil(n.date)>=0).sort((a,b)=>a.date>b.date?1:-1);
+  if(!up.length){document.getElementById("cdNum").textContent="—";document.getElementById("cdLbl").textContent="No upcoming event";return;}
+  const n=up[0];const du=daysUntil(n.date);
+  document.getElementById("cdNum").textContent=du===0?"Today":du;
+  document.getElementById("cdLbl").textContent=du===0?`${n.type} today!`:`days to ${n.type.toLowerCase()}`;
+}
+
+function renderCalendar(){
+  const now=new Date();
+  if(calY===undefined){calY=now.getFullYear();calM=now.getMonth();}
+  const mn=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("calLabel").textContent=`${mn[calM]} ${calY}`;
+  const nDates=new Set(notices.filter(n=>!["Exam","Viva"].includes(n.type)).map(n=>n.date));
+  const eDates=new Set(notices.filter(n=>["Exam","Viva"].includes(n.type)).map(n=>n.date));
+  const first=new Date(calY,calM,1).getDay();
+  const days2=new Date(calY,calM+1,0).getDate();
+  const g=document.getElementById("calGrid");
+  g.innerHTML=["S","M","T","W","T","F","S"].map(d=>`<div class="cdn">${d}</div>`).join("");
+  for(let i=0;i<first;i++)g.innerHTML+=`<div class="cday other"></div>`;
+  for(let d=1;d<=days2;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const isT=d===now.getDate()&&calM===now.getMonth()&&calY===now.getFullYear();
+    const hasN=nDates.has(ds),hasE=eDates.has(ds);
+    let cls="cday";
+    if(isT)cls+=" today";else if(hasE)cls+=" has-exam";else if(hasN)cls+=" has-notice";
+    const click=(hasN||hasE)?`onclick="jumpEv('${ds}')" title="View notices"`:"";
+    g.innerHTML+=`<div class="${cls}" ${click}>${d}</div>`;
+  }
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCalendar();}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCalendar();}
+function jumpEv(ds){
+  if(isMobile()){
+    showTab("events",document.querySelectorAll(".bottom-nav button")[3],true);
+  } else {
+    showTab("events",document.querySelectorAll(".desktop-nav button")[3],false);
+  }
+  renderEvents(ds);
+}
+
+renderSidebar();
+renderGrid();
+renderCalendar();
+renderQV();
+</script>
+</body>
+</html>
