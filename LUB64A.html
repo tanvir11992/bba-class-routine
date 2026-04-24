@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>LUB64A | Student Portal</title>
+<style>
+:root{
+  --bg:#f0f2f7;--white:#fff;--border:#e4e7ef;--text:#1a1d2e;--muted:#8b91a7;
+  --primary:#4f6ef7;--primary-bg:#eef1fe;--primary-dark:#3b55d9;
+  --danger:#ef4444;--warn:#f59e0b;--success:#10b981;
+  --radius:12px;--shadow:0 2px 10px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;}
+
+/* HEADER */
+header{background:var(--white);border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:200;box-shadow:var(--shadow);}
+.hdr{max-width:1300px;margin:auto;display:flex;align-items:center;gap:10px;min-height:54px;flex-wrap:wrap;padding:6px 0;}
+.logo{font-size:1rem;font-weight:800;color:var(--text);white-space:nowrap;line-height:1.2;}
+.logo span{color:var(--primary);}
+.logo small{display:block;font-size:.55rem;font-weight:500;color:var(--muted);}
+nav{display:flex;gap:5px;flex:1;flex-wrap:wrap;}
+nav button{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:none;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;white-space:nowrap;}
+nav button.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+nav button:hover:not(.active){background:var(--primary-bg);color:var(--primary);border-color:var(--primary);}
+.sem-tag{margin-left:auto;font-size:.68rem;font-weight:600;color:var(--muted);white-space:nowrap;}
+@media(max-width:600px){.sem-tag{display:none;}.logo small{display:none;}}
+
+/* LAYOUT */
+.body{max-width:1300px;margin:16px auto;padding:0 12px;display:grid;grid-template-columns:210px 1fr 220px;gap:12px;}
+@media(max-width:1050px){.body{grid-template-columns:195px 1fr;}.right-col{display:none;}}
+@media(max-width:650px){.body{grid-template-columns:1fr;}
+  .left-col{order:2;}
+  .center-col{order:1;}
+}
+
+/* SIDEBAR */
+.sec-label{font-size:.63rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.course-card{border-radius:10px;padding:10px 12px;margin-bottom:7px;border:1.5px solid transparent;position:relative;}
+.course-card-hdr{display:flex;align-items:center;justify-content:space-between;cursor:pointer;}
+.course-card .cc{font-size:.78rem;font-weight:700;}
+.course-card .cn{font-size:.66rem;margin-top:1px;opacity:.8;}
+.course-actions{display:flex;gap:4px;flex-shrink:0;}
+.ic-btn{background:none;border:none;cursor:pointer;font-size:.8rem;padding:2px 4px;border-radius:5px;opacity:.6;transition:.2s;}
+.ic-btn:hover{opacity:1;background:rgba(0,0,0,.08);}
+.notices-drop{display:none;margin-top:8px;}
+.notices-drop.open{display:block;}
+.nd-item{font-size:.68rem;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.07);color:var(--text);}
+.nd-item:last-child{border-bottom:none;}
+.nd-badge{display:inline-block;font-size:.58rem;padding:1px 5px;border-radius:10px;color:#fff;font-weight:700;margin-right:3px;}
+.add-course-btn{border:1.5px dashed var(--border);border-radius:10px;padding:9px 12px;text-align:center;font-size:.75rem;color:var(--muted);cursor:pointer;transition:.2s;margin-top:4px;}
+.add-course-btn:hover{background:var(--primary-bg);color:var(--primary);border-color:var(--primary);}
+
+/* RIGHT COL */
+.qv-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px;}
+.qv-sel{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:6px 9px;font-size:.75rem;margin-bottom:9px;outline:none;}
+.notice-item{border-left:3px solid var(--primary);background:var(--primary-bg);border-radius:0 8px 8px 0;padding:7px 9px;margin-bottom:6px;}
+.notice-item .ni-t{font-size:.73rem;font-weight:600;}
+.notice-item .ni-d{font-size:.63rem;color:var(--muted);margin-top:2px;}
+.notice-item.exam-ni{border-left-color:var(--warn);background:#fffbeb;}
+.cd-box{background:var(--primary-bg);border-radius:10px;padding:12px;text-align:center;margin-top:8px;}
+.cd-num{font-size:1.7rem;font-weight:800;color:var(--primary);}
+.cd-lbl{font-size:.68rem;color:var(--muted);margin-top:2px;}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px;}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:6px;}
+.card-hdr h2{font-size:.85rem;font-weight:700;}
+.card-body{padding:13px 15px;}
+
+/* SCHEDULE GRID */
+.sg{display:grid;grid-template-columns:46px repeat(6,1fr);gap:0;padding:8px 10px 12px;overflow-x:auto;}
+.sg-corner,.sg-slot-hdr{text-align:center;padding-bottom:4px;min-width:70px;}
+.sg-slot-hdr .sn{font-size:.68rem;font-weight:700;}
+.sg-slot-hdr .st{font-size:.56rem;color:var(--muted);}
+.sg-day-lbl{font-size:.67rem;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:flex-end;padding-right:5px;padding-top:2px;min-width:46px;}
+.sg-cell{min-height:54px;border-radius:7px;padding:5px 6px;margin:2px;border:1.5px dashed var(--border);background:transparent;min-width:70px;}
+.sg-cell.filled{border:none;}
+.sg-cell .sc{font-size:.68rem;font-weight:700;}
+.sg-cell .sr{font-size:.57rem;margin-top:2px;opacity:.75;}
+.sg-cell input{width:100%;border:1px solid var(--primary);border-radius:4px;padding:2px 3px;font-size:.62rem;background:#fff;outline:none;margin-top:1px;}
+.sg-cell .empty-p{font-size:.62rem;color:#d1d5db;text-align:center;padding-top:14px;}
+.edit-btn{font-size:.68rem;padding:5px 11px;border-radius:20px;border:1.5px solid var(--primary);color:var(--primary);background:none;cursor:pointer;font-weight:600;transition:.2s;}
+.edit-btn:hover,.edit-btn.on{background:var(--primary);color:#fff;}
+
+/* EXAM */
+.exam-highlight{background:linear-gradient(135deg,#eef1fe,#fef9c3);border:1.5px solid var(--primary);border-radius:10px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.eh-left .eh-label{font-size:.6rem;font-weight:800;text-transform:uppercase;color:var(--primary);letter-spacing:.06em;}
+.eh-left .eh-course{font-size:.88rem;font-weight:700;color:var(--text);margin-top:2px;}
+.eh-left .eh-date{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.eh-right{margin-left:auto;text-align:right;}
+.eh-timer{font-size:1.3rem;font-weight:800;color:var(--primary);}
+.eh-tlbl{font-size:.63rem;color:var(--muted);}
+.exam-tabs{display:flex;gap:5px;margin-bottom:10px;}
+.exam-tab{padding:5px 13px;border-radius:20px;border:1.5px solid var(--border);font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;}
+.exam-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.exam-table{width:100%;border-collapse:collapse;font-size:.75rem;min-width:400px;}
+.exam-table th{background:var(--primary);color:#fff;padding:8px 9px;text-align:left;font-size:.68rem;font-weight:700;white-space:nowrap;}
+.exam-table td{padding:8px 9px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.exam-table tr:last-child td{border-bottom:none;}
+.exam-table tr:hover td{background:var(--primary-bg);}
+.exam-table tr.next-exam td{background:#eef1fe;}
+.exam-table input,.exam-table select{border:1px solid var(--primary);border-radius:5px;padding:3px 5px;font-size:.7rem;width:100%;outline:none;background:#fff;}
+.add-row-btn{margin-top:9px;padding:6px 13px;border-radius:8px;border:1.5px dashed var(--primary);color:var(--primary);background:none;cursor:pointer;font-size:.72rem;font-weight:600;width:100%;transition:.2s;}
+.add-row-btn:hover{background:var(--primary-bg);}
+
+/* MATERIALS */
+.mat-course{border-radius:10px;border:1.5px solid var(--border);margin-bottom:9px;overflow:hidden;}
+.mat-hdr{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:pointer;transition:.15s;}
+.mat-hdr:hover{background:var(--bg);}
+.mat-hdr-left{display:flex;align-items:center;gap:7px;}
+.mh-code{font-size:.77rem;font-weight:700;}
+.mh-name{font-size:.67rem;color:var(--muted);}
+.chevron{font-size:.72rem;color:var(--muted);transition:.3s;}
+.mat-hdr.open .chevron{transform:rotate(180deg);}
+.mat-body{display:none;padding:9px 12px 12px;border-top:1px solid var(--border);}
+.mat-body.open{display:block;}
+.link-item{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.link-item:last-child{border-bottom:none;}
+.link-item a{font-size:.75rem;color:var(--primary);text-decoration:none;flex:1;word-break:break-all;}
+.link-item a:hover{text-decoration:underline;}
+.link-item .link-label{font-size:.7rem;color:var(--text);font-weight:600;min-width:70px;}
+.link-item .ldel{background:none;border:none;color:#ccc;cursor:pointer;font-size:.82rem;}
+.link-item .ldel:hover{color:var(--danger);}
+.add-link-form{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.add-link-form input{flex:1;min-width:100px;padding:6px 8px;border:1.5px solid var(--border);border-radius:7px;font-size:.72rem;outline:none;}
+.add-link-form input:focus{border-color:var(--primary);}
+.add-link-form button{padding:6px 12px;border-radius:7px;background:var(--primary);color:#fff;border:none;font-size:.72rem;font-weight:600;cursor:pointer;}
+
+/* EVENTS */
+.ev-list{display:flex;flex-direction:column;gap:8px;}
+.ev-item{border-radius:10px;padding:10px 12px;border-left:4px solid var(--primary);}
+.ev-item .ei-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.ev-item .ei-code{font-size:.78rem;font-weight:700;}
+.ev-item .ei-badge{font-size:.6rem;padding:2px 7px;border-radius:20px;color:#fff;font-weight:700;}
+.ev-item .ei-date{font-size:.68rem;color:var(--muted);margin-top:3px;}
+.ev-item .ei-cd{font-size:.63rem;display:inline-block;background:var(--primary-bg);color:var(--primary);padding:2px 7px;border-radius:20px;font-weight:600;margin-top:3px;}
+.ev-item .ev-actions{display:flex;gap:5px;margin-top:6px;}
+.ev-actions button{font-size:.65rem;padding:3px 9px;border-radius:6px;border:1.5px solid var(--border);background:none;cursor:pointer;font-weight:600;transition:.2s;}
+.ev-actions .edit-notice-btn{color:var(--primary);border-color:var(--primary);}
+.ev-actions .edit-notice-btn:hover{background:var(--primary);color:#fff;}
+.ev-actions .del-notice-btn{color:var(--danger);border-color:var(--danger);}
+.ev-actions .del-notice-btn:hover{background:var(--danger);color:#fff;}
+
+/* ADD NOTICE FORM */
+.nform{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media(max-width:500px){.nform{grid-template-columns:1fr;}}
+.nform .full{grid-column:1/-1;}
+.nform label{font-size:.68rem;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;}
+.nform select,.nform input[type=date],.nform input[type=time],.nform input[type=text]{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:.78rem;outline:none;background:var(--bg);}
+.nform select:focus,.nform input:focus{border-color:var(--primary);}
+.sbtn{background:var(--primary);color:#fff;border:none;padding:9px;border-radius:8px;font-size:.78rem;cursor:pointer;font-weight:700;width:100%;grid-column:1/-1;transition:.2s;}
+.sbtn:hover{background:var(--primary-dark);}
+.preview{font-size:.66rem;color:var(--primary);margin-top:2px;}
+
+/* CALENDAR */
+.cal-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:13px;margin-bottom:12px;}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.cal-hdr span{font-size:.8rem;font-weight:700;}
+.cal-hdr button{background:none;border:1.5px solid var(--border);border-radius:6px;width:24px;height:24px;cursor:pointer;font-size:.8rem;}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cdn{text-align:center;font-size:.6rem;font-weight:700;color:var(--muted);padding-bottom:3px;}
+.cday{text-align:center;padding:5px 2px;border-radius:6px;font-size:.7rem;}
+.cday.other{color:#d1d5db;}
+.cday.today{background:var(--primary);color:#fff;font-weight:700;}
+.cday.has-notice{background:#fef9c3;color:#92400e;font-weight:700;cursor:pointer;}
+.cday.has-exam{background:#fee2e2;color:#991b1b;font-weight:700;cursor:pointer;}
+.cal-legend{display:flex;gap:9px;margin-top:7px;flex-wrap:wrap;}
+.cl-item{display:flex;align-items:center;gap:4px;font-size:.63rem;color:var(--muted);}
+.cl-dot{width:8px;height:8px;border-radius:2px;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
+.modal{background:var(--white);border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.15);width:100%;max-width:420px;overflow:hidden;}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border);}
+.modal-hdr h3{font-size:.88rem;font-weight:700;}
+.modal-close{background:none;border:none;font-size:1.1rem;cursor:pointer;color:var(--muted);}
+.modal-body{padding:16px;}
+.modal-body label{font-size:.7rem;font-weight:600;color:var(--muted);display:block;margin-bottom:3px;margin-top:10px;}
+.modal-body label:first-child{margin-top:0;}
+.modal-body input,.modal-body select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:.8rem;outline:none;background:var(--bg);}
+.modal-body input:focus,.modal-body select:focus{border-color:var(--primary);}
+.modal-footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border);}
+.modal-footer button{flex:1;padding:8px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s;}
+.modal-cancel{background:none;border:1.5px solid var(--border);color:var(--muted);}
+.modal-cancel:hover{background:var(--bg);}
+.modal-save{background:var(--primary);border:none;color:#fff;}
+.modal-save:hover{background:var(--primary-dark);}
+.modal-del{background:var(--danger);border:none;color:#fff;}
+.modal-del:hover{background:#c53030;}
+
+.no-data{color:var(--muted);font-size:.78rem;padding:10px 0;}
+.badge-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;}
+.del-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:.85rem;}
+.del-btn:hover{color:var(--danger);}
+</style>
+</head>
+<body>
+
+<!-- MODALS -->
+<div id="courseModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3 id="courseModalTitle">Add Course</h3><button class="modal-close" onclick="closeModal('courseModal')">✕</button></div>
+    <div class="modal-body">
+      <label>Course Code (e.g. BUS-3131)</label>
+      <input id="cm-code" placeholder="BUS-3131"/>
+      <label>Teacher Initials (e.g. WA)</label>
+      <input id="cm-teacher" placeholder="WA"/>
+      <label>Course Name</label>
+      <input id="cm-name" placeholder="Business Communication"/>
+      <label>Color Theme</label>
+      <select id="cm-color">
+        <option value="#dbeafe|#2563eb">Blue</option>
+        <option value="#ede9fe|#7c3aed">Purple</option>
+        <option value="#dcfce7|#16a34a">Green</option>
+        <option value="#fef9c3|#ca8a04">Yellow</option>
+        <option value="#fce7f3|#db2777">Pink</option>
+        <option value="#ffedd5|#ea580c">Orange</option>
+      </select>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('courseModal')">Cancel</button>
+      <button id="courseModalDelBtn" class="modal-del" onclick="deleteCourse()" style="display:none">Delete</button>
+      <button class="modal-save" onclick="saveCourse()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="noticeModal" class="modal-overlay" style="display:none">
+  <div class="modal">
+    <div class="modal-hdr"><h3>Edit Notice</h3><button class="modal-close" onclick="closeModal('noticeModal')">✕</button></div>
+    <div class="modal-body">
+      <label>Course</label>
+      <select id="nm-course"></select>
+      <label>Type</label>
+      <select id="nm-type"><option>Assignment</option><option>Presentation</option><option>Tutorial</option><option>Viva</option><option>Exam</option></select>
+      <label>Date</label>
+      <input type="date" id="nm-date"/>
+      <label>Time</label>
+      <input type="time" id="nm-time"/>
+      <label>Note</label>
+      <input type="text" id="nm-note" placeholder="Optional note"/>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="closeModal('noticeModal')">Cancel</button>
+      <button class="modal-save" onclick="saveEditedNotice()">Save</button>
+    </div>
+  </div>
+</div>
+
+<header>
+  <div class="hdr">
+    <div class="logo">LU<span>B64A</span><small>A website by Tanvir_003</small></div>
+    <nav>
+      <button class="active" onclick="showTab('routine',this)">📅 Routine</button>
+      <button onclick="showTab('exams',this)">📝 Exams</button>
+      <button onclick="showTab('materials',this)">📚 Materials</button>
+      <button onclick="showTab('events',this)">📌 Notices</button>
+      <button onclick="showTab('add',this)">➕ Add</button>
+    </nav>
+    <div class="sem-tag">Spring 2026 · Batch 64 · Sec A</div>
+  </div>
+</header>
+
+<div class="body">
+  <!-- LEFT -->
+  <div class="left-col">
+    <div class="sec-label">My Courses</div>
+    <div id="courseList"></div>
+    <div class="add-course-btn" onclick="openAddCourse()">+ Add Course</div>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center-col" style="min-width:0;">
+    <!-- ROUTINE -->
+    <div id="tab-routine" class="tab">
+      <div class="card">
+        <div class="card-hdr">
+          <h2>📅 Class Schedule</h2>
+          <button class="edit-btn" id="schedEditBtn" onclick="toggleSchedEdit()">✏️ Edit</button>
+        </div>
+        <div class="sg" id="schedGrid"></div>
+      </div>
+      <div class="cal-card">
+        <div class="cal-hdr">
+          <button onclick="calPrev()">‹</button><span id="calLabel"></span><button onclick="calNext()">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:#fef9c3;border:1px solid #d97706;"></div>notice</div>
+          <div class="cl-item"><div class="cl-dot" style="background:#fee2e2;border:1px solid #dc2626;"></div>exam</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--primary);"></div>today</div>
+        </div>
+      </div>
+    </div>
+    <!-- EXAMS -->
+    <div id="tab-exams" class="tab" style="display:none">
+      <div id="examHighlight"></div>
+      <div class="card">
+        <div class="card-hdr">
+          <h2>📝 Exam Routines</h2>
+          <button class="edit-btn" id="examEditBtn" onclick="toggleExamEdit()">✏️ Edit</button>
+        </div>
+        <div class="card-body">
+          <div class="exam-tabs">
+            <div class="exam-tab active" onclick="switchExamTab('midterm',this)">Midterm</div>
+            <div class="exam-tab" onclick="switchExamTab('final',this)">Final</div>
+          </div>
+          <div class="table-wrap">
+            <table class="exam-table"><thead><tr><th>Date</th><th>Day</th><th>Time</th><th>Subject</th><th></th></tr></thead>
+            <tbody id="examBody"></tbody></table>
+          </div>
+          <button class="add-row-btn" id="addExamRowBtn" onclick="addExamRow()" style="display:none">+ Add Row</button>
+        </div>
+      </div>
+    </div>
+    <!-- MATERIALS -->
+    <div id="tab-materials" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>📚 Course Materials</h2></div>
+        <div class="card-body" id="materialsBody"></div>
+      </div>
+    </div>
+    <!-- EVENTS -->
+    <div id="tab-events" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>📌 Notices & Events</h2></div>
+        <div class="card-body"><div class="ev-list" id="evList"></div></div>
+      </div>
+    </div>
+    <!-- ADD -->
+    <div id="tab-add" class="tab" style="display:none">
+      <div class="card">
+        <div class="card-hdr"><h2>➕ Add Notice</h2></div>
+        <div class="card-body">
+          <div class="nform">
+            <div class="full">
+              <label>Course</label>
+              <select id="nf-course" onchange="updatePreview()"><option value="">— Select —</option></select>
+              <div class="preview" id="nf-preview"></div>
+            </div>
+            <div><label>Type</label>
+              <select id="nf-type"><option>Assignment</option><option>Presentation</option><option>Tutorial</option><option>Viva</option><option>Exam</option></select>
+            </div>
+            <div><label>Date</label><input type="date" id="nf-date"/></div>
+            <div><label>Time</label><input type="time" id="nf-time"/></div>
+            <div class="full"><label>Note (optional)</label><input type="text" id="nf-note" placeholder="e.g. Chapter 1–4"/></div>
+            <button class="sbtn" onclick="submitNotice()">✅ Submit Notice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right-col">
+    <div class="sec-label">Quick View</div>
+    <div class="qv-card">
+      <select class="qv-sel" onchange="renderQV(this.value)">
+        <option value="notices">Notices</option>
+        <option value="exams">Exams/Viva</option>
+        <option value="all">All</option>
+      </select>
+      <div id="qvList"></div>
+      <div style="font-size:.6rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:9px 0 5px;">Countdown</div>
+      <div class="cd-box"><div class="cd-num" id="cdNum">—</div><div class="cd-lbl" id="cdLbl">No upcoming event</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ STORAGE DEFAULTS ══
+const DEFAULT_COURSES=[
+  {code:"BUS-3131",teacher:"WA", name:"Business Communication", bg:"#dbeafe",tc:"#2563eb"},
+  {code:"BUS-3242",teacher:"MSM",name:"Marketing Management",   bg:"#ede9fe",tc:"#7c3aed"},
+  {code:"BUS-3172",teacher:"MRH",name:"Organizational Behavior",bg:"#dcfce7",tc:"#16a34a"},
+  {code:"BUS-3163",teacher:"SSO",name:"Business Statistics",    bg:"#fef9c3",tc:"#ca8a04"},
+];
+let COURSES=JSON.parse(localStorage.getItem("lu64_courses")||JSON.stringify(DEFAULT_COURSES));
+
+const SLOTS=[
+  {n:"Slot 1",t:"9:00–10:05"},{n:"Slot 2",t:"10:05–11:10"},{n:"Slot 3",t:"11:10–12:15"},
+  {n:"Slot 4",t:"12:15–1:20"},{n:"Slot 5",t:"1:50–2:55"},  {n:"Slot 6",t:"2:55–4:00"},
+];
+const DAYS=["Sunday","Tuesday","Thursday"];
+
+let routine=JSON.parse(localStorage.getItem("lu64_routine")||JSON.stringify({
+  Sunday:  [null,{code:"BUS-3131",teacher:"WA",room:"RAB-206"},{code:"BUS-3242",teacher:"MSM",room:"RAB-206"},null,{code:"BUS-3163",teacher:"SSO",room:"RAB-206"},null],
+  Tuesday: [{code:"BUS-3131",teacher:"WA",room:"RAB-206"},{code:"BUS-3242",teacher:"MSM",room:"RAB-206"},null,{code:"BUS-3172",teacher:"MRH",room:"RKB-303"},null,null],
+  Thursday:[{code:"BUS-3172",teacher:"MRH",room:"RKB-303"},{code:"BUS-3163",teacher:"SSO",room:"RKB-303"},null,null,null,null],
+}));
+
+let exams=JSON.parse(localStorage.getItem("lu64_exams")||JSON.stringify({
+  midterm:[
+    {id:1,date:"2026-05-10",day:"Sunday",   time:"9:00 – 10:30 am", subject:"BUS-3131 (A) — (WA)"},
+    {id:2,date:"2026-05-12",day:"Tuesday",  time:"10:05 – 11:35 am",subject:"BUS-3242 (A) — (MSM)"},
+    {id:3,date:"2026-05-14",day:"Thursday", time:"1:50 – 3:20 pm",  subject:"BUS-3172 (A) — (MRH)"},
+    {id:4,date:"2026-05-17",day:"Sunday",   time:"2:55 – 4:25 pm",  subject:"BUS-3163 (A) — (SSO)"},
+  ],
+  final:[
+    {id:5,date:"2026-07-05",day:"Sunday",   time:"9:00 – 11:00 am", subject:"BUS-3131 (A) — (WA)"},
+    {id:6,date:"2026-07-07",day:"Tuesday",  time:"10:05 – 12:05 pm",subject:"BUS-3242 (A) — (MSM)"},
+    {id:7,date:"2026-07-09",day:"Thursday", time:"1:50 – 3:50 pm",  subject:"BUS-3172 (A) — (MRH)"},
+    {id:8,date:"2026-07-12",day:"Sunday",   time:"2:55 – 4:55 pm",  subject:"BUS-3163 (A) — (SSO)"},
+  ]
+}));
+
+let materials=JSON.parse(localStorage.getItem("lu64_mat")||JSON.stringify({
+  "BUS-3131":[{label:"Syllabus",url:"https://example.com"}],
+  "BUS-3242":[{label:"Course Outline",url:"https://example.com"}],
+  "BUS-3172":[],
+  "BUS-3163":[],
+}));
+
+let notices=JSON.parse(localStorage.getItem("lu64_n")||"[]");
+let schedEditMode=false,examEditMode=false,activeExamTab="midterm";
+let calY,calM,timerInterval=null;
+let editingCourseIdx=null,editingNoticeId=null;
+
+function saveAll(){
+  localStorage.setItem("lu64_courses",JSON.stringify(COURSES));
+  localStorage.setItem("lu64_routine",JSON.stringify(routine));
+  localStorage.setItem("lu64_exams",JSON.stringify(exams));
+  localStorage.setItem("lu64_mat",JSON.stringify(materials));
+  localStorage.setItem("lu64_n",JSON.stringify(notices));
+}
+
+// ══ HELPERS ══
+function getCourse(code){return COURSES.find(c=>c.code===code);}
+function typeColor(t){return{Assignment:"#f59e0b",Presentation:"#6366f1",Tutorial:"#10b981",Viva:"#ef4444",Exam:"#dc2626"}[t]||"#64748b";}
+function daysUntil(ds){const a=new Date();a.setHours(0,0,0,0);const b=new Date(ds);b.setHours(0,0,0,0);return Math.round((b-a)/864e5);}
+function fmtDate(ds){if(!ds)return"";return new Date(ds).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});}
+function fmtDateShort(ds){if(!ds)return"";const d=new Date(ds);return`${String(d.getDate()).padStart(2,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getFullYear()).slice(2)}`;}
+function cdText(du){if(du<0)return`${Math.abs(du)}d ago`;if(du===0)return"Today!";if(du===1)return"Tomorrow";return`in ${du}d`;}
+function genId(){return Date.now()+Math.floor(Math.random()*1000);}
+
+// ══ TABS ══
+function showTab(id,btn){
+  document.querySelectorAll(".tab").forEach(t=>t.style.display="none");
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("tab-"+id).style.display="block";
+  if(btn)btn.classList.add("active");
+  if(id==="routine")renderCalendar();
+  if(id==="events")renderEvents();
+  if(id==="exams"){renderExamHighlight();renderExamTable();}
+  if(id==="materials")renderMaterials();
+}
+
+// ══ MODAL ══
+function closeModal(id){document.getElementById(id).style.display="none";}
+
+// ══ COURSES ══
+function openAddCourse(){
+  editingCourseIdx=null;
+  document.getElementById("courseModalTitle").textContent="Add Course";
+  document.getElementById("cm-code").value="";
+  document.getElementById("cm-teacher").value="";
+  document.getElementById("cm-name").value="";
+  document.getElementById("cm-color").value=document.getElementById("cm-color").options[0].value;
+  document.getElementById("courseModalDelBtn").style.display="none";
+  document.getElementById("courseModal").style.display="flex";
+}
+function openEditCourse(idx){
+  editingCourseIdx=idx;
+  const c=COURSES[idx];
+  document.getElementById("courseModalTitle").textContent="Edit Course";
+  document.getElementById("cm-code").value=c.code;
+  document.getElementById("cm-teacher").value=c.teacher;
+  document.getElementById("cm-name").value=c.name;
+  document.getElementById("courseModalDelBtn").style.display="block";
+  document.getElementById("courseModal").style.display="flex";
+}
+function saveCourse(){
+  const code=document.getElementById("cm-code").value.trim();
+  const teacher=document.getElementById("cm-teacher").value.trim();
+  const name=document.getElementById("cm-name").value.trim();
+  const colorVal=document.getElementById("cm-color").value;
+  const [bg,tc]=colorVal.split("|");
+  if(!code||!name){alert("Code and name are required.");return;}
+
+  if(editingCourseIdx!==null){
+    const oldCode=COURSES[editingCourseIdx].code;
+    COURSES[editingCourseIdx]={code,teacher,name,bg,tc};
+    // update routine
+    DAYS.forEach(day=>routine[day].forEach((s,i)=>{if(s&&s.code===oldCode){routine[day][i].code=code;routine[day][i].teacher=teacher;}}));
+    // update notices
+    notices.forEach(n=>{if(n.course===oldCode)n.course=code;});
+    // update materials
+    if(materials[oldCode]!==undefined){materials[code]=materials[oldCode];if(code!==oldCode)delete materials[oldCode];}
+  } else {
+    if(COURSES.find(c=>c.code===code)){alert("Course code already exists.");return;}
+    COURSES.push({code,teacher,name,bg,tc});
+    if(!materials[code])materials[code]=[];
+  }
+  saveAll();
+  closeModal("courseModal");
+  refreshAll();
+}
+function deleteCourse(){
+  if(editingCourseIdx===null)return;
+  if(!confirm("Delete this course? This won't delete exam rows."))return;
+  const code=COURSES[editingCourseIdx].code;
+  COURSES.splice(editingCourseIdx,1);
+  // clear from routine
+  DAYS.forEach(day=>routine[day].forEach((s,i)=>{if(s&&s.code===code)routine[day][i]=null;}));
+  saveAll();
+  closeModal("courseModal");
+  refreshAll();
+}
+
+function renderSidebar(){
+  const cl=document.getElementById("courseList");
+  cl.innerHTML="";
+  COURSES.forEach((c,idx)=>{
+    const wrap=document.createElement("div");
+    wrap.innerHTML=`<div class="course-card" style="background:${c.bg}">
+      <div class="course-card-hdr">
+        <div onclick="toggleDrop('${c.code}',this.parentElement.parentElement)" style="flex:1;cursor:pointer;">
+          <div class="cc" style="color:${c.tc}">${c.code} (${c.teacher})</div>
+          <div class="cn" style="color:${c.tc}">${c.name}</div>
+        </div>
+        <div class="course-actions">
+          <button class="ic-btn" title="Edit" onclick="openEditCourse(${idx})">✏️</button>
+        </div>
+      </div>
+      <div class="notices-drop" id="drop-${c.code}"></div>
+    </div>`;
+    cl.appendChild(wrap);
+  });
+  populateCourseSelects();
+}
+
+function toggleDrop(code,card){
+  const d=document.getElementById("drop-"+code);
+  d.classList.toggle("open");
+  if(!d.classList.contains("open"))return;
+  const rel=notices.filter(n=>n.course===code);
+  if(!rel.length){d.innerHTML='<div class="nd-item" style="color:#aaa;font-size:.68rem;">No notices.</div>';return;}
+  d.innerHTML=rel.map(n=>`<div class="nd-item"><span class="nd-badge" style="background:${typeColor(n.type)}">${n.type}</span>${fmtDate(n.date)} <span style="font-size:.6rem;color:var(--primary);font-weight:600;">${cdText(daysUntil(n.date))}</span>${n.note?`<br><span style="color:var(--muted);font-size:.63rem;">${n.note}</span>`:""}</div>`).join("");
+}
+
+function populateCourseSelects(){
+  const opts='<option value="">— Select —</option>'+COURSES.map(c=>`<option value="${c.code}">${c.code} (${c.teacher}) — ${c.name}</option>`).join("");
+  document.getElementById("nf-course").innerHTML=opts;
+  document.getElementById("nm-course").innerHTML=opts;
+}
+
+// ══ SCHEDULE GRID ══
+function renderGrid(){
+  const g=document.getElementById("schedGrid");
+  g.innerHTML=`<div class="sg-corner"></div>`+SLOTS.map(s=>`<div class="sg-slot-hdr"><div class="sn">${s.n}</div><div class="st">${s.t}</div></div>`).join("");
+  DAYS.forEach(day=>{
+    g.innerHTML+=`<div class="sg-day-lbl">${day.slice(0,3)}</div>`;
+    routine[day].forEach((slot,si)=>{
+      const cell=document.createElement("div");
+      cell.className="sg-cell"+(slot?" filled":"");
+      if(schedEditMode){
+        const v=slot?`${slot.code}|${slot.teacher}|${slot.room}`:"";
+        cell.innerHTML=`<div style="font-size:.56rem;color:var(--muted);margin-bottom:1px;">CODE|TCH|ROOM</div><input value="${v}" placeholder="BUS-3131|WA|RAB-206"/>`;
+        cell.querySelector("input").addEventListener("change",e=>{
+          const p=e.target.value.trim().split("|");
+          if(!e.target.value.trim()){routine[day][si]=null;}
+          else{routine[day][si]={code:(p[0]||"").trim(),teacher:(p[1]||"").trim(),room:(p[2]||"").trim()};}
+          saveAll();
+        });
+      } else if(slot){
+        const c=getCourse(slot.code);
+        cell.style.background=c?c.bg:"#f1f5f9";
+        cell.innerHTML=`<div class="sc" style="color:${c?c.tc:"#333"}">${slot.code}</div><div class="sr" style="color:${c?c.tc:"#666"}">(${slot.teacher}) ${slot.room}</div>`;
+      } else {
+        cell.innerHTML=`<div class="empty-p">+</div>`;
+      }
+      g.appendChild(cell);
+    });
+  });
+}
+function toggleSchedEdit(){
+  schedEditMode=!schedEditMode;
+  const b=document.getElementById("schedEditBtn");
+  b.textContent=schedEditMode?"✅ Save":"✏️ Edit";
+  b.classList.toggle("on",schedEditMode);
+  renderGrid();
+}
+
+// ══ EXAM ══
+function getNextExam(){
+  return [...exams.midterm,...exams.final].filter(e=>e.date&&daysUntil(e.date)>=0).sort((a,b)=>a.date>b.date?1:-1)[0]||null;
+}
+function renderExamHighlight(){
+  const el=document.getElementById("examHighlight");
+  const next=getNextExam();
+  if(!next){el.innerHTML="";if(timerInterval)clearInterval(timerInterval);return;}
+  el.innerHTML=`<div class="exam-highlight">
+    <div class="eh-left">
+      <div class="eh-label">⚡ Next Exam</div>
+      <div class="eh-course">${next.subject}</div>
+      <div class="eh-date">📅 ${fmtDateShort(next.date)} · ${next.day} · ${next.time}</div>
+    </div>
+    <div class="eh-right"><div class="eh-timer" id="examTimer">—</div><div class="eh-tlbl">remaining</div></div>
+  </div>`;
+  startTimer(next.date,next.time);
+}
+function startTimer(dateStr,timeStr){
+  if(timerInterval)clearInterval(timerInterval);
+  function getTarget(){
+    const t=timeStr.match(/(\d+):(\d+)/);
+    let h=t?parseInt(t[1]):9,m=t?parseInt(t[2]):0;
+    if(/pm/i.test(timeStr)&&h<12)h+=12;
+    const d=new Date(dateStr);d.setHours(h,m,0,0);return d;
+  }
+  function tick(){
+    const el=document.getElementById("examTimer");
+    if(!el){clearInterval(timerInterval);return;}
+    const diff=getTarget()-new Date();
+    if(diff<=0){el.textContent="Now!";return;}
+    const days=Math.floor(diff/864e5),hrs=Math.floor((diff%864e5)/36e5),mins=Math.floor((diff%36e5)/6e4),secs=Math.floor((diff%6e4)/1e3);
+    el.textContent=days>0?`${days}d ${hrs}h ${mins}m`:`${hrs}h ${mins}m ${secs}s`;
+  }
+  tick();timerInterval=setInterval(tick,1000);
+}
+function renderExamTable(){
+  const data=exams[activeExamTab];
+  document.getElementById("addExamRowBtn").style.display=examEditMode?"block":"none";
+  const tbody=document.getElementById("examBody");
+  const nextExam=getNextExam();
+  tbody.innerHTML="";
+  data.forEach((row,idx)=>{
+    const tr=document.createElement("tr");
+    const isNext=nextExam&&row.id===nextExam.id;
+    if(isNext)tr.className="next-exam";
+    if(examEditMode){
+      tr.innerHTML=`
+        <td><input value="${row.date}" type="date" onchange="exams['${activeExamTab}'][${idx}].date=this.value;saveAll();renderExamHighlight()"/></td>
+        <td><input value="${row.day}" placeholder="Friday" onchange="exams['${activeExamTab}'][${idx}].day=this.value;saveAll()"/></td>
+        <td><input value="${row.time}" placeholder="2:30–4:00 pm" onchange="exams['${activeExamTab}'][${idx}].time=this.value;saveAll()"/></td>
+        <td><input value="${row.subject}" placeholder="BUS-3131 (A)—(WA)" onchange="exams['${activeExamTab}'][${idx}].subject=this.value;saveAll()"/></td>
+        <td><button class="del-btn" onclick="delExamRow(${idx})">🗑</button></td>`;
+    } else {
+      tr.innerHTML=`
+        <td><strong>${fmtDateShort(row.date)}</strong>${isNext?` <span style="font-size:.58rem;background:var(--primary);color:#fff;padding:1px 5px;border-radius:10px;vertical-align:middle;">Next</span>`:""}</td>
+        <td>${row.day}</td><td>${row.time}</td>
+        <td><strong>${row.subject}</strong></td><td></td>`;
+    }
+    tbody.appendChild(tr);
+  });
+}
+function toggleExamEdit(){
+  examEditMode=!examEditMode;
+  const b=document.getElementById("examEditBtn");
+  b.textContent=examEditMode?"✅ Save":"✏️ Edit";
+  b.classList.toggle("on",examEditMode);
+  renderExamTable();
+}
+function switchExamTab(type,el){
+  activeExamTab=type;
+  document.querySelectorAll(".exam-tab").forEach(t=>t.classList.remove("active"));
+  el.classList.add("active");renderExamTable();
+}
+function addExamRow(){exams[activeExamTab].push({id:genId(),date:"",day:"",time:"",subject:""});saveAll();renderExamTable();}
+function delExamRow(idx){exams[activeExamTab].splice(idx,1);saveAll();renderExamTable();renderExamHighlight();}
+
+// ══ MATERIALS ══
+function renderMaterials(){
+  const body=document.getElementById("materialsBody");
+  body.innerHTML="";
+  COURSES.forEach(c=>{
+    if(!materials[c.code])materials[c.code]=[];
+    const links=materials[c.code];
+    const div=document.createElement("div");
+    div.className="mat-course";
+    div.innerHTML=`
+      <div class="mat-hdr" onclick="toggleMat('${c.code}',this)">
+        <div class="mat-hdr-left">
+          <span class="badge-dot" style="background:${c.tc}"></span>
+          <div><div class="mh-code" style="color:${c.tc}">${c.code} (${c.teacher})</div><div class="mh-name">${c.name}</div></div>
+        </div>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="mat-body" id="mat-body-${c.code}">
+        <div id="link-list-${c.code}">
+          ${links.length?links.map((l,i)=>`<div class="link-item">
+            <span class="link-label">${l.label}</span>
+            <a href="${l.url}" target="_blank">${l.url}</a>
+            <button class="ldel" onclick="delLink('${c.code}',${i})">✕</button>
+          </div>`).join(""):`<div style="font-size:.72rem;color:var(--muted);">No resources yet.</div>`}
+        </div>
+        <div class="add-link-form">
+          <input type="text" id="ll-${c.code}" placeholder="Label"/>
+          <input type="url" id="lu-${c.code}" placeholder="https://..."/>
+          <button onclick="addLink('${c.code}')">+ Add</button>
+        </div>
+      </div>`;
+    body.appendChild(div);
+  });
+}
+function toggleMat(code,hdr){const b=document.getElementById("mat-body-"+code);const open=b.classList.toggle("open");hdr.classList.toggle("open",open);}
+function addLink(code){
+  const label=document.getElementById("ll-"+code).value.trim();
+  const url=document.getElementById("lu-"+code).value.trim();
+  if(!label||!url){alert("Enter both label and URL.");return;}
+  if(!materials[code])materials[code]=[];
+  materials[code].push({label,url});saveAll();renderMaterials();
+  setTimeout(()=>{const b=document.getElementById("mat-body-"+code);const h=b.previousElementSibling;b.classList.add("open");h.classList.add("open");},30);
+}
+function delLink(code,idx){materials[code].splice(idx,1);saveAll();renderMaterials();
+  setTimeout(()=>{const b=document.getElementById("mat-body-"+code);const h=b.previousElementSibling;b.classList.add("open");h.classList.add("open");},30);
+}
+
+// ══ NOTICES ══
+function renderEvents(filter){
+  const el=document.getElementById("evList");
+  let list=notices.slice().sort((a,b)=>a.date>b.date?1:-1);
+  if(filter)list=list.filter(n=>n.date===filter);
+  if(!list.length){el.innerHTML=`<p class="no-data">${filter?"No notices on this date.":"No notices yet."}</p>`;return;}
+  el.innerHTML=list.map(n=>{
+    const c=getCourse(n.course);const du=daysUntil(n.date);
+    return `<div class="ev-item" style="background:${c?c.bg:"#f8fafc"};border-left-color:${c?c.tc:"var(--primary)"}">
+      <div class="ei-top">
+        <span class="ei-code" style="color:${c?c.tc:"var(--primary)"}">${n.course}</span>
+        <span class="ei-badge" style="background:${typeColor(n.type)}">${n.type}</span>
+      </div>
+      ${c?`<div style="font-size:.66rem;color:${c.tc};opacity:.85;">${c.name}</div>`:""}
+      <div class="ei-date">📅 ${fmtDate(n.date)} ${n.time?`⏰ ${n.time}`:""}</div>
+      ${n.note?`<div style="font-size:.68rem;margin-top:2px;">📝 ${n.note}</div>`:""}
+      <span class="ei-cd">${cdText(du)}</span>
+      <div class="ev-actions">
+        <button class="edit-notice-btn" onclick="openEditNotice(${n.id})">✏️ Edit</button>
+        <button class="del-notice-btn" onclick="deleteNotice(${n.id})">🗑 Delete</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openEditNotice(id){
+  const n=notices.find(x=>x.id===id);if(!n)return;
+  editingNoticeId=id;
+  document.getElementById("nm-course").value=n.course;
+  document.getElementById("nm-type").value=n.type;
+  document.getElementById("nm-date").value=n.date;
+  document.getElementById("nm-time").value=n.time||"";
+  document.getElementById("nm-note").value=n.note||"";
+  document.getElementById("noticeModal").style.display="flex";
+}
+function saveEditedNotice(){
+  const n=notices.find(x=>x.id===editingNoticeId);if(!n)return;
+  n.course=document.getElementById("nm-course").value;
+  n.type=document.getElementById("nm-type").value;
+  n.date=document.getElementById("nm-date").value;
+  n.time=document.getElementById("nm-time").value;
+  n.note=document.getElementById("nm-note").value.trim();
+  saveAll();closeModal("noticeModal");renderEvents();renderSidebar();renderQV();renderCalendar();
+}
+function deleteNotice(id){
+  if(!confirm("Delete this notice?"))return;
+  notices=notices.filter(n=>n.id!==id);
+  saveAll();renderEvents();renderSidebar();renderQV();renderCalendar();
+}
+
+function submitNotice(){
+  const course=document.getElementById("nf-course").value;
+  const type=document.getElementById("nf-type").value;
+  const date=document.getElementById("nf-date").value;
+  const time=document.getElementById("nf-time").value;
+  const note=document.getElementById("nf-note").value.trim();
+  if(!course||!date){alert("Select a course and date.");return;}
+  notices.push({course,type,date,time,note,id:genId()});
+  saveAll();
+  ["nf-course","nf-date","nf-time","nf-note"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("nf-preview").textContent="";
+  alert("✅ Notice added!");
+  renderSidebar();renderCalendar();renderQV();
+}
+function updatePreview(){
+  const c=getCourse(document.getElementById("nf-course").value);
+  document.getElementById("nf-preview").textContent=c?`📖 ${c.name}`:"";
+}
+
+// ══ QUICK VIEW ══
+function renderQV(filter){
+  filter=filter||"notices";
+  const el=document.getElementById("qvList");
+  let list=notices.slice().sort((a,b)=>a.date>b.date?1:-1);
+  if(filter==="notices")list=list.filter(n=>!["Exam","Viva"].includes(n.type));
+  else if(filter==="exams")list=list.filter(n=>["Exam","Viva"].includes(n.type));
+  el.innerHTML=list.slice(0,4).map(n=>{
+    const isE=["Exam","Viva"].includes(n.type);
+    return `<div class="notice-item ${isE?"exam-ni":""}"><div class="ni-t">${n.course} — ${n.type}</div><div class="ni-d">${fmtDate(n.date)} ${n.time||""}</div></div>`;
+  }).join("")||`<p style="font-size:.72rem;color:var(--muted);">Nothing here.</p>`;
+  const up=notices.filter(n=>daysUntil(n.date)>=0).sort((a,b)=>a.date>b.date?1:-1);
+  if(!up.length){document.getElementById("cdNum").textContent="—";document.getElementById("cdLbl").textContent="No upcoming event";return;}
+  const n=up[0];const du=daysUntil(n.date);
+  document.getElementById("cdNum").textContent=du===0?"Today":du;
+  document.getElementById("cdLbl").textContent=du===0?`${n.type} today!`:`days to ${n.type.toLowerCase()}`;
+}
+
+// ══ CALENDAR ══
+function renderCalendar(){
+  const now=new Date();
+  if(calY===undefined){calY=now.getFullYear();calM=now.getMonth();}
+  const mn=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  document.getElementById("calLabel").textContent=`${mn[calM]} ${calY}`;
+  const nDates=new Set(notices.filter(n=>!["Exam","Viva"].includes(n.type)).map(n=>n.date));
+  const eDates=new Set(notices.filter(n=>["Exam","Viva"].includes(n.type)).map(n=>n.date));
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  const g=document.getElementById("calGrid");
+  g.innerHTML=["S","M","T","W","T","F","S"].map(d=>`<div class="cdn">${d}</div>`).join("");
+  for(let i=0;i<first;i++)g.innerHTML+=`<div class="cday other"></div>`;
+  for(let d=1;d<=days;d++){
+    const ds=`${calY}-${String(calM+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const isT=d===now.getDate()&&calM===now.getMonth()&&calY===now.getFullYear();
+    const hasN=nDates.has(ds),hasE=eDates.has(ds);
+    let cls="cday";
+    if(isT)cls+=" today";else if(hasE)cls+=" has-exam";else if(hasN)cls+=" has-notice";
+    const click=(hasN||hasE)?`onclick="jumpEv('${ds}')" title="View notices"`:"";
+    g.innerHTML+=`<div class="${cls}" ${click}>${d}</div>`;
+  }
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCalendar();}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCalendar();}
+function jumpEv(ds){showTab("events",document.querySelectorAll("nav button")[3]);renderEvents(ds);}
+
+function refreshAll(){
+  renderSidebar();renderGrid();renderMaterials();renderEvents();renderQV();renderCalendar();
+}
+
+// ══ INIT ══
+renderSidebar();renderGrid();renderCalendar();renderQV();
+</script>
+</body>
+</html>
